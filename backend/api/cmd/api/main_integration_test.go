@@ -144,7 +144,7 @@ func TestAPIStartupIntegration(t *testing.T) {
 	if err := pool.QueryRow(ctx, fmt.Sprintf("SELECT (SELECT count(*) FROM %s.users), (SELECT count(*) FROM %s.schema_migrations)", quoted, quoted)).Scan(&users, &migrations); err != nil {
 		t.Fatal(err)
 	}
-	if users != 1 || migrations != 2 {
+	if users != 1 || migrations != 3 {
 		t.Fatalf("users=%d migrations=%d", users, migrations)
 	}
 }

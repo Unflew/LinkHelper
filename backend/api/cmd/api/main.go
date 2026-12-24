@@ -13,6 +13,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"link-helper/backend/api/internal/articles"
 	"link-helper/backend/api/internal/login"
 	"link-helper/backend/api/internal/migrations"
 	"link-helper/backend/api/internal/registration"
@@ -37,6 +38,7 @@ func run() error {
 		return err
 	}
 	mux := http.NewServeMux()
+	mux.Handle("/articles", articles.New(pool))
 	mux.Handle("POST /users", registration.NewHandler(pool))
 	store := login.Postgres{Pool: pool}
 	mux.Handle("POST /sessions", login.New(store, registration.VerifyPassword, os.Getenv("COOKIE_SECURE") == "true"))
