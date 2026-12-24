@@ -137,3 +137,18 @@ a {
     flex-direction: column;
   }
 }
+
+.reader {
+  max-width: 760px;
+}
+.reader h1 {
+  overflow-wrap: anywhere;
+}
+.readerContent {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  margin-top: 2rem;
+}
+.readerContent pre {
+  overflow-x: auto;
+}

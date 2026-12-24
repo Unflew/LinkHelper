@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
         destination: `${process.env.API_URL || "http://127.0.0.1:8080"}/articles`,
       },
       {
+        source: "/api/articles/:id",
+        destination: `${process.env.API_URL || "http://127.0.0.1:8080"}/articles/:id`,
+      },
+      {
         source: "/api/users",
         destination: `${process.env.API_URL || "http://127.0.0.1:8080"}/users`,
       },

@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -84,5 +85,43 @@ func TestArticlesIntegration(t *testing.T) {
 	var n int
 	if err := pool.QueryRow(ctx, "SELECT count(*) FROM articles").Scan(&n); err != nil || n != 2 {
 		t.Fatalf("rollback articles=%d err=%v", n, err)
+	}
+}
+
+func TestArticleReadingIntegration(t *testing.T) {
+	pool := testPool(t)
+	ctx := context.Background()
+	for _, email := range []string{"reader@example.com", "other@example.com"} {
+		if w := request(NewHandler(pool), body(email, "password123")); w.Code != 201 {
+			t.Fatal(w.Body)
+		}
+	}
+	for i, token := range []string{"reader-token", "other-token"} {
+		sum := sha256.Sum256([]byte(token))
+		if _, err := pool.Exec(ctx, "INSERT INTO sessions (user_id, token_hash, expires_at) VALUES ($1,$2,now()+interval '1 day')", i+1, sum[:]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var id int64
+	if err := pool.QueryRow(ctx, `INSERT INTO articles (user_id,url,status,title,content) VALUES (1,'https://example.com/gone','ready','Saved title','<p>Saved text</p>') RETURNING id`).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	h := articles.New(pool)
+	for _, tc := range []struct {
+		token string
+		code  int
+	}{{"reader-token", 200}, {"other-token", 404}, {"", 401}} {
+		r := httptest.NewRequest("GET", fmt.Sprintf("/articles/%d", id), nil)
+		if tc.token != "" {
+			r.Header.Set("Cookie", "link_helper_session="+tc.token)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != tc.code {
+			t.Fatalf("%s: %d %s", tc.token, w.Code, w.Body)
+		}
+		if tc.code == 200 && !strings.Contains(w.Body.String(), "Saved text") {
+			t.Fatal(w.Body)
+		}
 	}
 }
