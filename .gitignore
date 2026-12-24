@@ -1,0 +1,15 @@
+node_modules/
+.next/
+*.tsbuildinfo
+.env*
+!.env.example
+/backend/api/bin/
+/backend/worker/bin/
+.playwright-cli
+.playwright
+
+/web/test-results/
+/web/playwright-report/
+
+/docs/tmp/
+.claude/settings.local.json
