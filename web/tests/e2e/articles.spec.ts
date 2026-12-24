@@ -54,3 +54,93 @@ test("library is usable on mobile, tablet and desktop", async ({ page }) => {
     ).toBeLessThanOrEqual(width);
   }
 });
+
+test("updates a processing article and opens the saved version", async ({
+  page,
+}) => {
+  let ready = false;
+  await page.route("**/api/sessions/me", (route) =>
+    route.fulfill({ json: { id: 1, email: "user@example.com" } }),
+  );
+  await page.route("**/api/articles", (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: 1,
+          url: "https://example.com/article",
+          status: ready ? "ready" : "processing",
+          title: ready ? "Saved title" : "",
+        },
+      ],
+    }),
+  );
+  await page.route("**/api/articles/1", (route) =>
+    route.fulfill({
+      json: {
+        id: 1,
+        url: "https://example.com/article",
+        status: "ready",
+        title: "Saved title",
+        content: "<p>Saved text</p>",
+      },
+    }),
+  );
+  await page.goto("/");
+  await expect(page.getByText("Обрабатывается")).toBeVisible();
+  ready = true;
+  await expect(page.getByText("Saved title")).toBeVisible({ timeout: 15000 });
+  await page.getByRole("link", { name: /Saved title/ }).click();
+  await expect(page.getByText("Saved text")).toBeVisible();
+  await expect(page.getByRole("link", { name: /оригинал/i })).toHaveAttribute(
+    "href",
+    "https://example.com/article",
+  );
+  await page.reload();
+  await expect(page.getByText("Saved text")).toBeVisible();
+});
+
+test("reader rejects active markup and remains usable at each viewport", async ({
+  page,
+}) => {
+  await page.route("**/api/articles/17", (route) =>
+    route.fulfill({
+      json: {
+        id: 17,
+        url: "https://example.com/article",
+        status: "ready",
+        title: "",
+        content:
+          '<p onclick="window.compromised = true">Safe text</p><script>window.compromised = true</script><img src=x onerror="window.compromised = true"><svg onload="window.compromised = true"></svg>',
+      },
+    }),
+  );
+  for (const [width, height] of [
+    [375, 812],
+    [768, 1024],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/articles/17");
+    await expect(
+      page.getByRole("heading", { name: "example.com" }),
+    ).toBeVisible();
+    await expect(page.getByText("Safe text")).toBeVisible();
+    await expect(
+      page.locator(
+        "article script, article img, article svg, article [onclick]",
+      ),
+    ).toHaveCount(0);
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { compromised?: boolean }).compromised,
+      ),
+    ).toBeUndefined();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await expect(page.getByRole("link", { name: /оригинал/i })).toHaveAttribute(
+      "href",
+      "https://example.com/article",
+    );
+  }
+});

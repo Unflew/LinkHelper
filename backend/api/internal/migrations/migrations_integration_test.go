@@ -72,7 +72,7 @@ func TestMigrationsIntegration(t *testing.T) {
 			t.Fatal(err)
 		}
 		var count int
-		if err := pool.QueryRow(ctx, "SELECT count(*) FROM schema_migrations").Scan(&count); err != nil || count != 3 {
+		if err := pool.QueryRow(ctx, "SELECT count(*) FROM schema_migrations").Scan(&count); err != nil || count != 4 {
 			t.Fatalf("migration count=%d err=%v", count, err)
 		}
 		if _, err := pool.Exec(ctx, "INSERT INTO users (email, password_hash) VALUES ('migration@example.com','hash')"); err != nil {

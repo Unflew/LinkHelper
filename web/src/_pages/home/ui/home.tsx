@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-type Article = { id: number; url: string; status: string };
+type Article = { id: number; url: string; status: string; title?: string };
 
 export default function Home() {
   const [email, setEmail] = useState<string | null>(null);
@@ -37,6 +37,32 @@ export default function Home() {
     void load();
     return () => controller.abort();
   }, []);
+  useEffect(() => {
+    if (!articles.some((article) => article.status === "processing")) return;
+    const refresh = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const response = await fetch("/api/articles", { cache: "no-store" });
+        if (response.ok) {
+          const incoming: Article[] = await response.json();
+          setArticles((current) => {
+            const byId = new Map(
+              incoming.map((article) => [article.id, article]),
+            );
+            return current.map((article) => byId.get(article.id) ?? article);
+          });
+        }
+      } catch {
+        /* Keep the last known library and retry on the next poll. */
+      }
+    };
+    const timer = window.setInterval(refresh, 3000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [articles]);
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
@@ -123,10 +149,25 @@ export default function Home() {
             <ul className="articleList">
               {articles.map((article, index) => (
                 <li className="articleCard" key={article.id ?? index}>
-                  <span className="articleStatus">Обрабатывается</span>
-                  <span className="articleHost">
-                    {new URL(article.url).hostname}
+                  <span className="articleStatus" aria-live="polite">
+                    {article.status === "ready"
+                      ? "Готово"
+                      : article.status === "error"
+                        ? "Не удалось обработать"
+                        : "Обрабатывается"}
                   </span>
+                  {article.status === "ready" ? (
+                    <Link
+                      className="articleHost"
+                      href={`/articles/${article.id}`}
+                    >
+                      {article.title || new URL(article.url).hostname}
+                    </Link>
+                  ) : (
+                    <span className="articleHost">
+                      {new URL(article.url).hostname}
+                    </span>
+                  )}
                   <a
                     href={article.url}
                     target="_blank"

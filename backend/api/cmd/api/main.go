@@ -39,6 +39,7 @@ func run() error {
 	}
 	mux := http.NewServeMux()
 	mux.Handle("/articles", articles.New(pool))
+	mux.Handle("/articles/", articles.New(pool))
 	mux.Handle("POST /users", registration.NewHandler(pool))
 	store := login.Postgres{Pool: pool}
 	mux.Handle("POST /sessions", login.New(store, registration.VerifyPassword, os.Getenv("COOKIE_SECURE") == "true"))

@@ -1,0 +1,1 @@
+ALTER TABLE articles ADD COLUMN title text NOT NULL DEFAULT '', ADD COLUMN content text NOT NULL DEFAULT '';
