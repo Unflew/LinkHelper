@@ -1,0 +1,27 @@
+.page { min-height: 100vh; display:flex; flex-direction:column; }
+.header, .footer { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:24px 5.2%; font-size:12px; font-weight:700; letter-spacing:.08em; }
+.header { border-bottom:1px solid #d5d5d2; min-height:80px; }
+.brand { display:flex; gap:10px; align-items:center; letter-spacing:0; font-size:15px; }
+.brand span { display:grid; place-items:center; width:32px; height:32px; background:#171717; color:white; font-size:20px; }
+.main { flex:1; display:grid; grid-template-columns:1fr 1fr; }
+.intro { padding:100px 10%; border-right:1px solid #d5d5d2; }
+.eyebrow { font-size:12px; font-weight:700; letter-spacing:.1em; }
+.intro h1 { font-size:clamp(42px,5vw,72px); letter-spacing:-.06em; line-height:1.04; margin:80px 0 30px; }
+.intro h1 span, .panel h2 span { color:#777; }
+.intro > p:last-child, .description, .panel p { line-height:1.6; }
+.panel { background:white; padding:80px clamp(35px,8vw,140px); }
+.panel h2 { font-size:clamp(36px,4vw,54px); line-height:1.05; letter-spacing:-.05em; margin:40px 0 18px; }
+.description { color:#555; }
+.form { display:flex; flex-direction:column; margin-top:40px; }
+.form label { font-size:14px; font-weight:700; margin-bottom:10px; }
+.form input { width:100%; min-width:0; height:58px; border:1px solid #999; padding:0 16px; font-size:16px; background:white; }
+.form > input { margin-bottom:25px; }
+.password { position:relative; }
+.password input { padding-right:110px; }
+.password button { position:absolute; right:0; top:0; height:58px; padding:0 16px; border:0; background:transparent; font-size:13px; font-weight:700; cursor:pointer; }
+.error { color:#a01616; font-size:14px; }
+.primary { margin-top:28px; min-height:60px; width:100%; padding:0 20px; display:flex; align-items:center; justify-content:space-between; background:#171717; color:white; border:0; font-size:15px; font-weight:700; cursor:pointer; }
+.primary:hover { background:#393939; }.primary:disabled { opacity:.6; cursor:wait; }
+.signup { margin-top:28px; font-size:14px; }.signup a { text-decoration:underline; font-weight:700; }
+.footer { border-top:1px solid #d5d5d2; color:#555; }
+@media (max-width:800px) { .main { display:block; } .intro { padding:35px 6%; border-right:0; border-bottom:1px solid #d5d5d2; } .intro h1 { margin:25px 0 15px; } .panel { padding:40px 6% 60px; } .panel h2 { margin-top:25px; } .footer span { display:none; } }

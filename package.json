@@ -1,0 +1,22 @@
+{
+  "name": "link-helper",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter link-helper-web dev",
+    "build": "pnpm --filter link-helper-web build",
+    "typecheck": "pnpm --filter link-helper-web typecheck",
+    "prepare": "lefthook install",
+    "lint": "eslint web --ext .ts,.tsx && go vet ./backend/api/... ./backend/worker/...",
+    "format:check": "prettier --check web/app web/src web/next.config.ts web/playwright.config.ts",
+    "test": "go test -count=1 ./backend/api/... ./backend/worker/..."
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "lefthook": "^2.3.3",
+    "prettier": "^3.10.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}
